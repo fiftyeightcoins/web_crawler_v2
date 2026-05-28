@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BRUTAL CRAWLER</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
+
+        :root {
+            --brutal-red: #FF0000;
+            --brutal-yellow: #FFFF00;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #111111;
+            color: #ffffff;
+            font-family: 'Press Start 2P', system-ui;
+            line-height: 1.4;
+            padding: 40px 20px;
+            min-height: 100vh;
+            image-rendering: pixelated;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            border: 8px solid #ffffff;
+            background: #1a1a1a;
+            box-shadow: 12px 12px 0 #FF0000;
+        }
+
+        header {
+            background: #000000;
+            padding: 30px 40px;
+            border-bottom: 8px solid #ffffff;
+            text-align: center;
+        }
+
+        h1 {
+            font-size: 48px;
+            color: #FF0000;
+            text-shadow: 6px 6px 0 #FFFF00;
+            letter-spacing: 4px;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            color: #FFFF00;
+            font-size: 18px;
+            text-transform: uppercase;
+        }
+
+        .main {
+            padding: 60px 50px;
+        }
+
+        .input-group {
+            margin-bottom: 40px;
+        }
+
+        label {
+            display: block;
+            color: #FFFF00;
+            font-size: 18px;
+            margin-bottom: 15px;
+            text-transform: uppercase;
+        }
+
+        input[type="url"] {
+            width: 100%;
+            background: #000000;
+            border: 6px solid #ffffff;
+            color: #ffffff;
+            font-family: 'Press Start 2P', system-ui;
+            font-size: 18px;
+            padding: 20px 25px;
+            outline: none;
+            box-shadow: 8px 8px 0 #FF0000;
+        }
+
+        input[type="url"]:focus {
+            box-shadow: 8px 8px 0 #FFFF00;
+            border-color: #FFFF00;
+        }
+
+        .btn {
+            background: #FF0000;
+            color: #000000;
+            border: 6px solid #ffffff;
+            padding: 25px 60px;
+            font-family: 'Press Start 2P', system-ui;
+            font-size: 24px;
+            font-weight: bold;
+            cursor: pointer;
+            text-transform: uppercase;
+            transition: all 0.2s;
+            box-shadow: 8px 8px 0 #FFFF00;
+            display: inline-block;
+            margin-top: 20px;
+        }
+
+        .btn:hover {
+            background: #FFFF00;
+            color: #FF0000;
+            transform: translate(-4px, -4px);
+            box-shadow: 12px 12px 0 #000000;
+        }
+
+        .btn:active {
+            transform: translate(4px, 4px);
+            box-shadow: 4px 4px 0 #000000;
+        }
+
+        .status {
+            margin-top: 40px;
+            min-height: 80px;
+            padding: 20px;
+            background: #000000;
+            border: 4px solid #ffffff;
+            font-size: 14px;
+            display: none;
+        }
+
+        .footer {
+            background: #000000;
+            padding: 25px 40px;
+            border-top: 8px solid #ffffff;
+            text-align: center;
+            font-size: 14px;
+            color: #666;
+        }
+
+        .scan-line {
+            position: relative;
+        }
+
+        .scan-line::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(
+                    to bottom,
+                    transparent 50%,
+                    rgba(255, 255, 0, 0.05) 50%
+            );
+            background-size: 100% 6px;
+            pointer-events: none;
+            animation: scan 4s linear infinite;
+        }
+
+        @keyframes scan {
+            0% { background-position: 0 0; }
+            100% { background-position: 0 200px; }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <header>
+        <h1>BRUTAL<br>CRAWLER</h1>
+        <div class="subtitle">RAW • UGLY • EFFICIENT</div>
+    </header>
+
+    <div class="main scan-line">
+        <form id="crawlForm" action="/crawl" method="POST">
+            <div class="input-group">
+                <label for="url">TARGET URL</label>
+                <input
+                        type="url"
+                        id="url"
+                        name="url"
+                        placeholder="https://example.com"
+                        required
+                        autocomplete="off"
+                >
+            </div>
+
+            <button type="submit" class="btn">START CRAWL</button>
+        </form>
+
+        <div id="status" class="status">
+            <strong>STATUS:</strong> <span id="statusText"></span>
+        </div>
+    </div>
+
+    <div class="footer">
+        POWERED BY PURE VIOLENCE • NO FRAMEWORKS WERE HARMED
+    </div>
+</div>
+
+<script>
+    const form = document.getElementById('crawlForm');
+    const statusDiv = document.getElementById('status');
+    const statusText = document.getElementById('statusText');
+
+    form.addEventListener('submit', async (e) => {
+        // Optional: Show loading state
+        statusDiv.style.display = 'block';
+        statusText.textContent = 'CRAWLING...';
+        statusText.style.color = '#FFFF00';
+
+        // The form will naturally submit to your controller layer
+        // If you want to use fetch instead (AJAX), uncomment below:
+
+        /*
+        e.preventDefault();
+
+        const url = document.getElementById('url').value;
+
+        try {
+          const res = await fetch('/crawl', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ url })
+          });
+
+          if (res.ok) {
+            statusText.textContent = 'CRAWL INITIATED SUCCESSFULLY';
+            statusText.style.color = '#00FF00';
+          } else {
+            statusText.textContent = 'CRAWL FAILED';
+            statusText.style.color = '#FF0000';
+          }
+        } catch (err) {
+          statusText.textContent = 'CONNECTION ERROR';
+          statusText.style.color = '#FF0000';
+        }
+        */
+    });
+</script>
+</body>
+</html>
